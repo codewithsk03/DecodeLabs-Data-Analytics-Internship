@@ -66,9 +66,7 @@ NUMERIC_COLUMNS = ["Quantity", "UnitPrice", "ItemsInCart", "TotalPrice"]
 
 
 def pct(value: int, total: int) -> str:
-    if total == 0:
-        return "0.0%"
-    return f"{(value / total) * 100:.1f}%"
+    return "0.0%" if total == 0 else f"{(value / total) * 100:.1f}%"
 
 
 def build_pdf(audit: dict) -> None:
@@ -236,8 +234,7 @@ def main() -> None:
     WORK.mkdir(parents=True, exist_ok=True)
 
     raw = pd.read_csv(SOURCE_URL)
-    missing_columns = [column for column in EXPECTED_COLUMNS if column not in raw.columns]
-    if missing_columns:
+    if (missing_columns := [column for column in EXPECTED_COLUMNS if column not in raw.columns]):
         raise ValueError(f"Missing expected columns: {missing_columns}")
 
     raw = raw[EXPECTED_COLUMNS].copy()

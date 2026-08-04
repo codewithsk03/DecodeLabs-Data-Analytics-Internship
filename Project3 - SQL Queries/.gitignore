@@ -1,0 +1,34 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environment
+venv/
+.env/
+.venv/
+
+# Node dependencies
+node_modules/
+
+# Internal database files
+*.sqlite
+*.db
+
+# Internal audit and QA files
+*_audit.json
+*_qa_results.json
+
+# Preview / temporary files
+*preview*.png
+project3_pdf_preview/
+pdf_preview/
+project2_pdf_preview/
+
+# Excel temporary files
+~$*.xlsx
+
+# OS files
+.DS_Store
+Thumbs.db

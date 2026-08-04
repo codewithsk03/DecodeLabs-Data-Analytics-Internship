@@ -98,9 +98,9 @@ def build_pdf(audit: dict, stats: pd.DataFrame, monthly: pd.DataFrame, product: 
     story.extend([summary_table, Spacer(1, 0.18 * inch)])
 
     story.extend([Paragraph("Basic Statistics", heading)])
-    stat_rows = [["Column", "Count", "Mean", "Median", "Min", "Max"]]
-    for _, row in stats.iterrows():
-        stat_rows.append(
+    stat_rows = (
+        [["Column", "Count", "Mean", "Median", "Min", "Max"]]
+        + [
             [
                 row["Column"],
                 int(row["Count"]),
@@ -109,7 +109,9 @@ def build_pdf(audit: dict, stats: pd.DataFrame, monthly: pd.DataFrame, product: 
                 money(row["Min"]),
                 money(row["Max"]),
             ]
-        )
+            for _, row in stats.iterrows()
+        ]
+    )
     stat_table = Table(stat_rows, colWidths=[1.2 * inch, 0.75 * inch, 0.9 * inch, 0.9 * inch, 0.9 * inch, 0.9 * inch])
     stat_table.setStyle(
         TableStyle(
@@ -126,20 +128,19 @@ def build_pdf(audit: dict, stats: pd.DataFrame, monthly: pd.DataFrame, product: 
     story.extend([stat_table, Spacer(1, 0.18 * inch)])
 
     story.extend([Paragraph("Key Observations", heading)])
-    for insight in audit["insights"]:
-        story.append(Paragraph(f"- {insight}", body))
+    story.extend(Paragraph(f"- {insight}", body) for insight in audit["insights"])
 
     story.extend([Spacer(1, 0.18 * inch), Paragraph("Top 5 Products by Revenue", heading)])
     product_rows = [["Product", "Orders", "Revenue", "Average Order Value"]]
-    for _, row in product.head(5).iterrows():
-        product_rows.append(
-            [
-                row["Product"],
-                int(row["Orders"]),
-                money(row["Revenue"]),
-                money(row["AverageOrderValue"]),
-            ]
-        )
+    product_rows.extend(
+        [
+            row["Product"],
+            int(row["Orders"]),
+            money(row["Revenue"]),
+            money(row["AverageOrderValue"]),
+        ]
+        for _, row in product.head(5).iterrows()
+    )
     product_table = Table(product_rows, colWidths=[1.45 * inch, 0.8 * inch, 1.45 * inch, 1.45 * inch])
     product_table.setStyle(
         TableStyle(
@@ -242,15 +243,15 @@ def main() -> None:
     highest_month = monthly.sort_values("Revenue", ascending=False).iloc[0]
     highest_status = status.iloc[0]
     top_payment = payment.iloc[0]
-    total_revenue = float(df["TotalPrice"].sum())
-    total_orders = int(len(df))
+    total_revenue = df["TotalPrice"].sum()
+    total_orders = len(df)
 
     insights = [
         f"Total revenue is {money(total_revenue)} across {total_orders} orders.",
-        f"{top_product['Product']} is the top revenue product with {money(float(top_product['Revenue']))} revenue.",
-        f"{highest_month['Month']} is the highest revenue month with {money(float(highest_month['Revenue']))} revenue.",
-        f"{highest_status['OrderStatus']} is the most common order status with {int(highest_status['Orders'])} orders.",
-        f"{top_payment['PaymentMethod']} is the most used payment method with {int(top_payment['Orders'])} orders.",
+        f"{top_product['Product']} is the top revenue product with {money(top_product['Revenue'])} revenue.",
+        f"{highest_month['Month']} is the highest revenue month with {money(highest_month['Revenue'])} revenue.",
+        f"{highest_status['OrderStatus']} is the most common order status with {highest_status['Orders']} orders.",
+        f"{top_payment['PaymentMethod']} is the most used payment method with {top_payment['Orders']} orders.",
         f"IQR outlier detection found {len(outliers)} high/low TotalPrice outlier records.",
     ]
 
@@ -259,18 +260,18 @@ def main() -> None:
         "source_file": str(INPUT_CSV),
         "total_orders": total_orders,
         "total_revenue": round(total_revenue, 2),
-        "average_order_value": round(float(df["TotalPrice"].mean()), 2),
-        "median_order_value": round(float(df["TotalPrice"].median()), 2),
+        "average_order_value": round(df["TotalPrice"].mean(), 2),
+        "median_order_value": round(df["TotalPrice"].median(), 2),
         "date_min": df["Date"].min().strftime("%Y-%m-%d"),
         "date_max": df["Date"].max().strftime("%Y-%m-%d"),
-        "top_product_by_revenue": str(top_product["Product"]),
-        "highest_revenue_month": str(highest_month["Month"]),
-        "highest_month_revenue": round(float(highest_month["Revenue"]), 2),
-        "most_common_status": str(highest_status["OrderStatus"]),
-        "most_used_payment_method": str(top_payment["PaymentMethod"]),
-        "total_price_iqr_lower_bound": round(float(lower), 2),
-        "total_price_iqr_upper_bound": round(float(upper), 2),
-        "total_price_outlier_count": int(len(outliers)),
+        "top_product_by_revenue": top_product["Product"],
+        "highest_revenue_month": highest_month["Month"],
+        "highest_month_revenue": round(highest_month["Revenue"], 2),
+        "most_common_status": highest_status["OrderStatus"],
+        "most_used_payment_method": top_payment["PaymentMethod"],
+        "total_price_iqr_lower_bound": round(lower, 2),
+        "total_price_iqr_upper_bound": round(upper, 2),
+        "total_price_outlier_count": len(outliers),
         "outlier_rate": pct(len(outliers) / total_orders),
         "insights": insights,
     }

@@ -50,4 +50,34 @@ Analyze the cleaned ecommerce dataset to understand patterns, trends, distributi
 
 ---
 
+### Project 3 - SQL Data Analysis ✅
+
+**Objective:**  
+Use SQL queries to extract insights from the cleaned ecommerce dataset by filtering, grouping, sorting, and aggregating data.
+
+**Key Highlights:**
+
+- SQL SELECT Queries
+- WHERE Filtering
+- ORDER BY Sorting
+- GROUP BY Analysis
+- COUNT, SUM, and AVG Aggregations
+- CASE and HAVING Queries
+- Query Result CSV Generation
+- SQL PDF Report Generation
+
+**Final Results:**
+
+- Total Orders: 1200
+- Total Revenue: 1,264,761.96
+- Average Order Value: 1,053.97
+- Top Product by Revenue: Chair
+- Highest Revenue Month: 2024-06
+- Most Used Payment Method: Online
+- High Value Orders Above 3000: 34
+
+**Project Folder:**  
+`Project3-SQL-Queries`
+
+---
 More projects will be added as the internship progresses.
